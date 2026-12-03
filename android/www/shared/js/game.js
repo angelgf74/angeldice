@@ -516,7 +516,11 @@ var juego = {
                 '<li><b>🏆 número</b> — récord actual. Tócalo para verlo en detalle.</li>',
                 '<li><b>🔔&nbsp;/&nbsp;🔕</b> — activa o desactiva el sonido.</li>',
                 '</ul>',
-                '<br><small>Desarrollado por Ángel Galán Fernández</small>'
+                // En la web, la política de las webs (cuenta visitas con WebAnalytics). En la app no: la app no
+                // cuenta nada y el enlace navegaría dentro del WebView.
+                '<br><small>Desarrollado por Ángel Galán Fernández' +
+                    (_isAndroid ? '' : ' · <a href="https://angelgf.com.es/privacidad.html" target="_blank" rel="noopener">Privacidad</a>') +
+                    '</small>'
             ].join(''),
             buttons: {
                 Cerrar: function () {
