@@ -100,5 +100,5 @@ en `android/playstore/listing/` (`gplay ficha descargar` / `publicar`).
 
 ## Integraciones externas (PWA)
 
-- **Google AdSense** (`ca-pub-8600791204816041`) — script async en `<head>` de `pwa/index.html`.
-- **Web Analytics propio** — tracker en `https://webanalytics-api.angelgf.com.es/tracker.js` con site ID `8e7cef69-3f4f-4ec6-bef7-9fe7a1c3477f`, cargado con `async` al final del `<body>`. El juego arranca en `DOMContentLoaded`, sin esperar a ninguno de los dos.
+- **Web Analytics propio** — tracker en `https://webanalytics-api.angelgf.com.es/tracker.js` con site ID `8e7cef69-3f4f-4ec6-bef7-9fe7a1c3477f`, cargado con `async` al final del `<body>`. El juego arranca en `DOMContentLoaded`, sin esperarlo.
+- La web no carga AdSense (quitado el 2026-12-04: no servía anuncios y cargaba Google sin consentimiento); los anuncios solo están en Android, con AdMob.

@@ -51,7 +51,7 @@ test('las imágenes para compartir el enlace llevan URL absoluta', () => {
 
 test('ningún script de terceros bloquea el arranque', () => {
     const externos = [...leer('index.html').matchAll(/<script\b[^>]*src="https:[^>]*>/g)].map(m => m[0]);
-    assert.equal(externos.length, 2);
+    assert.equal(externos.length, 1); // la analítica (AdSense salió el 2026-12-04)
     for (const etiqueta of externos) assert.match(etiqueta, /\basync\b/, etiqueta);
 });
 
