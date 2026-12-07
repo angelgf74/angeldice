@@ -173,7 +173,8 @@ export function cargarJuego(opciones = {}) {
     let cordova;
     if (android) {
         // cerrar(): el jugador cierra el intersticial que se está viendo.
-        anuncios = { mostrados: 0, fallar: false, acciones: [], cerrar: () => {} };
+        // banner(evento): un aviso posterior del banner (renovación cargada o fallida).
+        anuncios = { mostrados: 0, fallar: false, acciones: [], cerrar: () => {}, banner: () => {} };
         cordova = {
             exec(ok, error, servicio, accion) {
                 anuncios.acciones.push(accion);
@@ -182,6 +183,7 @@ export function cargarJuego(opciones = {}) {
                     responder({ puedePedirAnuncios: true, opcionesPrivacidadRequeridas: privacidad });
                 } else if (accion === 'banner') {
                     responder({ evento: 'cargado', alto: altoBanner });
+                    anuncios.banner = (evento) => ok(evento);
                 } else if (accion === 'mostrarIntersticial') {
                     anuncios.mostrados++;
                     if (anuncios.fallar) { responder(false); return; }

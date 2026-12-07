@@ -330,9 +330,11 @@ var juego = {
         juego._anunciosPedidos = true;
 
         // Banner abajo, superpuesto al WebView: el canvas se acorta su alto (dp = px CSS)
-        // para que no tape la barra inferior del juego.
+        // para que no tape la barra inferior del juego. Solo cuenta «cargado»: si falla una
+        // renovación, el SDK sigue enseñando el anuncio anterior y el hueco tiene que seguir.
         cordova.exec(function (evento) {
-            var alto = evento && evento.evento === 'cargado' ? evento.alto : 0;
+            if (!evento || evento.evento !== 'cargado') return;
+            var alto = evento.alto;
             if (alto === juego._altoBanner) return;
             juego._altoBanner = alto;
             juego.ajustarCanvas();

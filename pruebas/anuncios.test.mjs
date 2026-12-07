@@ -94,6 +94,17 @@ test('el banner de abajo acorta el canvas en su alto', async () => {
     assert.equal(j.juego.ancho, 390);
 });
 
+test('si falla la renovación del banner, el canvas no recupera su alto', async () => {
+    // El SDK sigue enseñando el anuncio anterior: devolver el alto taparía la barra inferior.
+    const j = cargarJuego({ android: true, altoBanner: 58, almacen: { ayudaaliniciar: 'false' } });
+    j.arrancar();
+    await j.asentar();
+    j.anuncios.banner({ evento: 'error', alto: 0, error: '0: sin red' });
+    assert.equal(j.juego.alto, 844 - 58);
+    j.anuncios.banner({ evento: 'cargado', alto: 50 });
+    assert.equal(j.juego.alto, 844 - 50);
+});
+
 test('la ayuda ofrece «Privacidad de los anuncios» solo si Google lo exige', async () => {
     for (const privacidad of [false, true]) {
         const j = cargarJuego({ android: true, privacidad, almacen: { ayudaaliniciar: 'false' } });
