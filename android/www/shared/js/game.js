@@ -208,11 +208,12 @@ var juego = {
     _tApagado: null,    // el único apagado pendiente de encender()
     _rCen: 0,           // radio del círculo central, lo calcula draw
 
-    // Android / AdMob only
+    // Android / AdMob only (clase nativa Anuncios.java)
     adModBannerId:       'ca-app-pub-8600791204816041/4844265247',
     adModInterstitialId: 'ca-app-pub-8600791204816041/7753322005',
-    _banner:             null,
-    _interstitial:       null,
+    _anunciosPedidos:    false, // banner pedido e intersticial precargado
+    _altoBanner:         0,     // alto del banner (px CSS) que se le quita al canvas
+    _requierePrivacidad: false, // Google exige dejar cambiar el consentimiento
     _derrotasSinAnuncio: 0,     // derrotas desde el último intersticial
     _ultimoAnuncio:      0,     // instante (ms) del último intersticial o del arranque
     msEsperaAnuncio:     3000,  // sin aviso de cierre del anuncio, «Jugar» sale pasado esto
@@ -305,59 +306,54 @@ var juego = {
 
     // ── AdMob (Android only) ─────────────────────────────────────────────────
 
-    InicializaPubli: async function () {
-        // Política de familias de Google Play: anuncios aptos para menores.
-        // Debe aplicarse antes de pedir ningún anuncio.
-        try {
-            await admob.configure({
-                tagForChildDirectedTreatment: true,
-                tagForUnderAgeOfConsent: true,
-                maxAdContentRating: 'G',
-            });
-        } catch (e) {
-            console.warn('AdMob configure error:', e);
-        }
-        try {
-            await juego.MostrarPubliBanner();
-        } catch (e) {
-            console.warn('AdMob banner error:', e);
-        }
-        juego.CargarInterstitial();
+    // Anuncios y consentimiento con la clase nativa android-config/Anuncios.java (SDK de
+    // Google y UMP, sin plugin de terceros). En el EEE, Reino Unido y Suiza se pide el
+    // consentimiento con el mensaje «reglamentos europeos» de AdMob antes de cargar
+    // ningún anuncio. Sin tratamiento infantil: el público declarado en Play Console es
+    // de 13 años en adelante y la app no atrae a menores. Clasificación máxima G porque
+    // ese público incluye menores de 18.
+    InicializaPubli: function () {
+        cordova.exec(function (estado) { juego._alConocerEstado(estado); },
+            function (e) { console.warn('Anuncios: iniciar falló', e); },
+            'Anuncios', 'iniciar', [{ clasificacionMaxima: 'G' }]);
     },
 
-    MostrarPubliBanner: async function () {
-        juego._banner = new admob.BannerAd({
-            adUnitId: juego.adModBannerId,
-            position: 'top',
+    // Abre el formulario de consentimiento para cambiar la respuesta (botón de la Ayuda).
+    opcionesPrivacidad: function () {
+        cordova.exec(function (estado) { juego._alConocerEstado(estado); }, function () {},
+            'Anuncios', 'opcionesPrivacidad', []);
+    },
+
+    _alConocerEstado: function (estado) {
+        juego._requierePrivacidad = !!(estado && estado.opcionesPrivacidadRequeridas);
+        if (!estado || !estado.puedePedirAnuncios || juego._anunciosPedidos) return;
+        juego._anunciosPedidos = true;
+
+        // Banner abajo, superpuesto al WebView: el canvas se acorta su alto (dp = px CSS)
+        // para que no tape la barra inferior del juego.
+        cordova.exec(function (evento) {
+            var alto = evento && evento.evento === 'cargado' ? evento.alto : 0;
+            if (alto === juego._altoBanner) return;
+            juego._altoBanner = alto;
+            juego.ajustarCanvas();
+            juego.redibujar();
+        }, function () {}, 'Anuncios', 'banner', [juego.adModBannerId]);
+        cordova.exec(function () {}, function () {}, 'Anuncios', 'cargarIntersticial',
+            [juego.adModInterstitialId]);
+    },
+
+    // Enseña el intersticial si está cargado. Devuelve una promesa con si se ha llegado
+    // a mostrar (se resuelve al abrirse, no al cerrarse) y llama a alCerrar cuando el
+    // jugador lo cierra. Anuncios.java deja cargando el siguiente.
+    MostrarPubliInterstitial: function (alCerrar) {
+        return new Promise(function (resolver) {
+            if (!juego._anunciosPedidos) { resolver(false); return; }
+            cordova.exec(function (r) {
+                if (r === 'mostrado') resolver(true);
+                else if (r === 'cerrado') { if (alCerrar) alCerrar(); }
+                else resolver(false);
+            }, function () { resolver(false); }, 'Anuncios', 'mostrarIntersticial', []);
         });
-        await juego._banner.show();
-    },
-
-    CargarInterstitial: async function () {
-        try {
-            juego._interstitial = new admob.InterstitialAd({
-                adUnitId: juego.adModInterstitialId,
-            });
-            await juego._interstitial.load();
-        } catch (e) {
-            console.warn('AdMob interstitial load error:', e);
-        }
-    },
-
-    // Devuelve si el anuncio ha llegado a mostrarse. show() se resuelve al abrirse el
-    // anuncio, no al cerrarse: el cierre lo avisa el evento admob.ad.dismiss.
-    MostrarPubliInterstitial: async function () {
-        var mostrado = false;
-        if (juego._interstitial) {
-            try {
-                await juego._interstitial.show();
-                mostrado = true;
-            } catch (e) {
-                console.warn('AdMob interstitial show error:', e);
-            }
-        }
-        juego.CargarInterstitial();
-        return mostrado;
     },
 
     // Límite del intersticial. Cuenta esta derrota y dice si toca anuncio: solo con 3
@@ -522,12 +518,24 @@ var juego = {
                     (_isAndroid ? '' : ' · <a href="https://angelgf.com.es/privacidad.html" target="_blank" rel="noopener">Privacidad</a>') +
                     '</small>'
             ].join(''),
-            buttons: {
-                Cerrar: function () {
-                    if (alCerrar) alCerrar();
-                }
-            }
+            buttons: juego.botonesAyuda(alCerrar)
         });
+    },
+
+    // «Cerrar» y, en Android, «Privacidad de los anuncios» si Google exige dejar cambiar el
+    // consentimiento (EEE, Reino Unido y Suiza). Tras el formulario se vuelve a la Ayuda.
+    botonesAyuda: function (alCerrar) {
+        var botones = {};
+        if (_isAndroid && juego._requierePrivacidad) {
+            botones['Privacidad de los anuncios'] = function () {
+                juego.opcionesPrivacidad();
+                juego.mostrarAyuda(alCerrar);
+            };
+        }
+        botones.Cerrar = function () {
+            if (alCerrar) alCerrar();
+        };
+        return botones;
     },
 
     // localStorage puede estar bloqueado (modo privado, ajustes del navegador) y lanzar
@@ -790,7 +798,8 @@ var juego = {
     ajustarCanvas: function () {
         var canvas = document.getElementById('t1');
         var W = window.innerWidth;
-        var H = window.innerHeight;
+        // En Android el banner va abajo, superpuesto: el canvas termina encima de él.
+        var H = window.innerHeight - juego._altoBanner;
         // El canvas tiene tantos píxeles como la pantalla (hasta 3 por píxel CSS, para
         // no gastar memoria de más) y se pinta escalado: todo el código de dibujo y de
         // toques trabaja en píxeles CSS, con juego.ancho y juego.alto.
@@ -1070,14 +1079,10 @@ var juego = {
             if (hecho) return;
             hecho = true;
             clearTimeout(respaldo);
-            document.removeEventListener('admob.ad.dismiss', seguir, false);
-            document.removeEventListener('admob.ad.showfail', seguir, false);
             juego.iniciarSecuencia(true);
         };
-        document.addEventListener('admob.ad.dismiss', seguir, false);
-        document.addEventListener('admob.ad.showfail', seguir, false);
         respaldo = setTimeout(seguir, juego.msEsperaAnuncio);
-        juego.MostrarPubliInterstitial().then(function (mostrado) {
+        juego.MostrarPubliInterstitial(seguir).then(function (mostrado) {
             if (!mostrado) seguir();
         });
     },

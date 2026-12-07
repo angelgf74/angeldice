@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// Hook before_build: copia android-config/ (R8/minify) al proyecto Android
-// generado. platforms/android se regenera con "platform add", por eso la
+// Hook before_build: copia android-config/ (R8/minify, Anuncios.java y el nombre de la
+// build de depuración) al proyecto Android generado.
+// platforms/android se regenera con "platform add", por eso la
 // fuente de verdad vive fuera de platforms/.
 
 const fs = require('fs');
@@ -19,7 +20,11 @@ module.exports = function (context) {
     const copias = [
         ['build-extras.gradle', path.join(appDir, 'build-extras.gradle')],
         ['proguard-rules.pro', path.join(appDir, 'proguard-rules.pro')],
-        ['keep.xml', path.join(appDir, 'src', 'main', 'res', 'raw', 'keep.xml')]
+        ['keep.xml', path.join(appDir, 'src', 'main', 'res', 'raw', 'keep.xml')],
+        // Clase nativa de anuncios y consentimiento (declarada en config.xml).
+        ['Anuncios.java', path.join(appDir, 'src', 'main', 'java', 'es', 'angelgf', 'angeldice', 'Anuncios.java')],
+        // Nombre «AngelDice_dev» solo en la build de depuración (ver build-extras.gradle).
+        ['strings-dev.xml', path.join(appDir, 'src', 'debug', 'res', 'values', 'strings-dev.xml')]
     ];
 
     copias.forEach(function ([nombre, destino]) {

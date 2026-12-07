@@ -85,3 +85,35 @@ test('en la PWA nunca se pide anuncio', () => {
     j.reloj.avanzar(2000); j.pulsar('Jugar otra vez');
     assert.equal(j.dialogo(), null);
 });
+
+test('el banner de abajo acorta el canvas en su alto', async () => {
+    const j = cargarJuego({ android: true, altoBanner: 58, almacen: { ayudaaliniciar: 'false' } });
+    j.arrancar();
+    await j.asentar();
+    assert.equal(j.juego.alto, 844 - 58);
+    assert.equal(j.juego.ancho, 390);
+});
+
+test('la ayuda ofrece «Privacidad de los anuncios» solo si Google lo exige', async () => {
+    for (const privacidad of [false, true]) {
+        const j = cargarJuego({ android: true, privacidad, almacen: { ayudaaliniciar: 'false' } });
+        j.arrancar();
+        await j.asentar();
+        j.juego.mostrarAyuda();
+        const botones = j.dialogo().botones;
+        assert.equal(botones.includes('Privacidad de los anuncios'), privacidad);
+        if (privacidad) {
+            j.pulsar('Privacidad de los anuncios');
+            await j.asentar();
+            assert.ok(j.anuncios.acciones.includes('opcionesPrivacidad'));
+            assert.ok(j.dialogo().botones.includes('Cerrar'));   // vuelve a la ayuda
+        }
+    }
+});
+
+test('en la web no hay botón de privacidad de anuncios', () => {
+    const j = cargarJuego({ almacen: { ayudaaliniciar: 'false' } });
+    j.arrancar();
+    j.juego.mostrarAyuda();
+    assert.deepEqual(j.dialogo().botones, ['Cerrar']);
+});

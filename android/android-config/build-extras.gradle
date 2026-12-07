@@ -1,4 +1,4 @@
-// Fuente de verdad de la optimización R8 en release. El hook
+// Fuente de verdad de la configuración Gradle extra de la app. El hook
 // hooks/copy-android-config.js copia este fichero a platforms/android/app/
 // antes de cada build, para que sobreviva a "cordova platform rm/add android".
 //
@@ -6,8 +6,20 @@
 // configuración va en ext.postBuildExtras, que se ejecuta al final.
 
 ext.postBuildExtras = {
+    // SDK de anuncios y de consentimiento (UMP) para android-config/Anuncios.java,
+    // que sustituye a admob-plus-cordova desde la 1.2.0.
+    dependencies {
+        implementation 'com.google.android.gms:play-services-ads:25.5.0'
+        implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+    }
     android {
         buildTypes {
+            // La de depuración se instala junto a la de Play como «AngelDice_dev»
+            // (nombre en strings-dev.xml) y usa anuncios de prueba (Anuncios.java).
+            debug {
+                applicationIdSuffix '.dev'
+                versionNameSuffix '-dev'
+            }
             release {
                 minifyEnabled true
                 shrinkResources true
