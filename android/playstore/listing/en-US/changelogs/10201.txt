@@ -1,0 +1,3 @@
+• If you are in Europe, we now ask before showing personalized ads. You can change your choice at any time in Help (❓) → "Privacidad de los anuncios".
+• The banner moves to the bottom, without covering the board or the buttons.
+• Ads rebuilt under the hood: more stable.

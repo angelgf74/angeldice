@@ -12,7 +12,7 @@ Disponible en dos versiones que comparten el mismo código de juego:
 | Versión | Tecnología | Publicidad |
 |---|---|---|
 | **Web (PWA)** | HTML/CSS/JS puro, instalable, Service Worker cache-first | Google AdSense |
-| **Android** | Apache Cordova (`cordova-android` 13) | AdMob (configurado para público infantil) |
+| **Android** | Apache Cordova (`cordova-android` 15.1) | AdMob con consentimiento (UMP) |
 
 ## Estructura
 
@@ -35,13 +35,14 @@ angeldice/
     └── release/      Scripts de build y firma, notas de versión
 ```
 
-En local, `pwa/shared` y `android/www/shared` son *junctions* de directorio (`mklink /J`) que apuntan a `shared/`, de modo que ambas versiones usan exactamente los mismos ficheros. Git no guarda junctions: en un clon nuevo aparecen como copias normales. Para recrearlas en Windows, desde la raíz del repositorio:
+En local, `pwa/shared` es una *junction* de directorio (`mklink /J`) que apunta a `shared/`. Git no guarda junctions: en un clon nuevo aparece como copia normal. Para recrearla en Windows, desde la raíz del repositorio:
 
 ```bat
-rmdir /s /q pwa\shared android\www\shared
+rmdir /s /q pwa\shared
 mklink /J pwa\shared shared
-mklink /J android\www\shared shared
 ```
+
+`android/www/shared` es una copia normal (cordova-android 15 no puede copiar una junction en Windows): la rehace desde `shared/` el hook `android/hooks/sync-shared.js` antes de cada build.
 
 ## Versión web (PWA)
 

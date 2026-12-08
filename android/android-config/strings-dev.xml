@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nombre de la build de depuración (es.angelgf.angeldice.dev), para instalarla junto a la
+     de Play sin desinstalar nada. El hook copy-android-config.js la copia a
+     platforms/android/app/src/debug/res/values/; en release no se usa. -->
+<resources>
+    <string name="app_name">AngelDice_dev</string>
+</resources>

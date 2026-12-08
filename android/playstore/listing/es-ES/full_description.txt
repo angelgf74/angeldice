@@ -1,6 +1,18 @@
-AngelDice
-Juego de memoria.
+¿Hasta dónde llega tu memoria?
 
-Angel Dice trata de repetir la secuencia de colores en el orden correcto.
+AngelDice ilumina una secuencia de colores, cada uno con su sonido, y tú tienes que repetirla tocando los colores en el mismo orden. Con cada acierto la secuencia crece un paso más. Un fallo y vuelves a empezar.
 
-La secuencia es cada vez mas larga.
+Las reglas se aprenden en diez segundos; llegar lejos es otra historia.
+
+CARACTERÍSTICAS
+• De 3 a 8 colores: empieza con pocos y sube la dificultad cuando quieras
+• Cada color tiene su propio sonido, que ayuda a recordar la secuencia
+• Tu récord se guarda: intenta superarlo en cada partida
+• Partidas rápidas, perfectas para un rato libre
+• Funciona sin conexión a internet
+• Sin registro: abre y juega
+
+PARA QUIÉN ES
+Para quien quiera ejercitar la memoria y la concentración unos minutos al día, para retar a la familia o a los amigos a ver quién llega más lejos, y para cualquiera que disfrute de los juegos sencillos de toda la vida.
+
+Gratis, con anuncios.

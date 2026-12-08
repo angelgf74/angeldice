@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+  <defs>
+    <radialGradient id="fondo" cx="760" cy="250" r="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1259c9"/>
+      <stop offset="0.45" stop-color="#0a357f"/>
+      <stop offset="1" stop-color="#071a3d"/>
+    </radialGradient>
+    <filter id="sombra" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#020a1c" flood-opacity="0.55"/>
+    </filter>
+    <filter id="brillo" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="30" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="500" fill="url(#fondo)"/>
+
+
+  <!-- Disco: mismos colores y posiciones que el icono -->
+  <g filter="url(#sombra)">
+    <circle cx="760" cy="250" r="196" fill="#071a3d"/>
+    <path d="M752,242 L572,242 A180,180 0 0,1 752,62 Z"  fill="#338833"/>
+    <path d="M768,258 L948,258 A180,180 0 0,1 768,438 Z" fill="#7777FF"/>
+    <path d="M752,258 L752,438 A180,180 0 0,1 572,258 Z" fill="#FFFF77"/>
+  </g>
+  <path d="M768,242 L768,50 A192,192 0 0,1 960,242 Z" fill="#FF3333" filter="url(#brillo)"/>
+  <path d="M768,242 L768,50 A192,192 0 0,1 960,242 Z" fill="#ff5b4d"/>
+  <circle cx="760" cy="250" r="40" fill="#071a3d"/>
+
+  <!-- Texto -->
+  <g font-family="'Segoe UI', Roboto, Arial, sans-serif" fill="#ffffff">
+    <text x="72" y="218" font-size="96" font-weight="800" letter-spacing="-2">AngelDice</text>
+    <text x="76" y="278" font-size="38" font-weight="400" fill="#cfe0ff">Juego de memoria</text>
+  </g>
+
+  <!-- La secuencia que hay que repetir -->
+  <g>
+    <circle cx="98"  cy="352" r="22" fill="#338833"/>
+    <circle cx="160" cy="352" r="22" fill="#FF3333"/>
+    <circle cx="222" cy="352" r="22" fill="#FFFF77"/>
+    <circle cx="284" cy="352" r="22" fill="#7777FF"/>
+    <circle cx="346" cy="352" r="22" fill="#FF3333"/>
+    <circle cx="408" cy="352" r="21" fill="none" stroke="#cfe0ff" stroke-width="3" stroke-dasharray="7 7"/>
+    <text x="408" y="364" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="32" font-weight="700" fill="#cfe0ff">?</text>
+  </g>
+</svg>

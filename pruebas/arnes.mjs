@@ -92,7 +92,7 @@ export function cargarJuego(opciones = {}) {
     // documentoListo: game.js se carga con el documento ya analizado (readyState 'complete').
     const { android = false, audio: estadoAudio = 'running', compartir = false,
             ancho = 390, alto = 844, dpr = 1, documentoListo = false,
-            sinPointerEvents = false } = opciones;
+            sinPointerEvents = false, altoBanner = 0, privacidad = false } = opciones;
     const roto = opciones.almacen === 'roto';
     const almacen = roto ? {} : { ...(opciones.almacen || {}) };
 
@@ -167,19 +167,30 @@ export function cargarJuego(opciones = {}) {
             compartido.resolver = () => { resolver(); return asentar(); };
         });
     }
+    // Simula la clase nativa Anuncios (android-config/Anuncios.java) tras cordova.exec.
+    // Responde en una microtarea, como el puente de Cordova.
     let anuncios;
-    let admob;
+    let cordova;
     if (android) {
-        // cerrar(): el plugin avisa de que el jugador ha cerrado el intersticial.
-        anuncios = { mostrados: 0, fallar: false, cerrar: () => disparar(oyentesDoc, 'admob.ad.dismiss') };
-        admob = {
-            configure: () => Promise.resolve(),
-            BannerAd: class { show() { return Promise.resolve(); } },
-            InterstitialAd: class {
-                load() { return Promise.resolve(); }
-                show() {
+        // cerrar(): el jugador cierra el intersticial que se está viendo.
+        // banner(evento): un aviso posterior del banner (renovación cargada o fallida).
+        anuncios = { mostrados: 0, fallar: false, acciones: [], cerrar: () => {}, banner: () => {} };
+        cordova = {
+            exec(ok, error, servicio, accion) {
+                anuncios.acciones.push(accion);
+                const responder = (r) => Promise.resolve().then(() => ok(r));
+                if (accion === 'iniciar' || accion === 'opcionesPrivacidad') {
+                    responder({ puedePedirAnuncios: true, opcionesPrivacidadRequeridas: privacidad });
+                } else if (accion === 'banner') {
+                    responder({ evento: 'cargado', alto: altoBanner });
+                    anuncios.banner = (evento) => ok(evento);
+                } else if (accion === 'mostrarIntersticial') {
                     anuncios.mostrados++;
-                    return anuncios.fallar ? Promise.reject(new Error('sin anuncio')) : Promise.resolve();
+                    if (anuncios.fallar) { responder(false); return; }
+                    responder('mostrado');
+                    anuncios.cerrar = () => { anuncios.cerrar = () => {}; ok('cerrado'); };
+                } else {
+                    responder();
                 }
             }
         };
@@ -208,7 +219,7 @@ export function cargarJuego(opciones = {}) {
         requestAnimationFrame: reloj.fotograma,
         addEventListener: (tipo, fn) => { (oyentesVentana[tipo] = oyentesVentana[tipo] || []).push(fn); }
     };
-    if (android) { mundo.cordova = {}; mundo.admob = admob; }
+    if (android) mundo.cordova = cordova;
     if (!sinPointerEvents) mundo.PointerEvent = function PointerEvent() {};
     mundo.window = mundo;
     vm.createContext(mundo);

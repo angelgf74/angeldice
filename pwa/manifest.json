@@ -5,8 +5,8 @@
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#4682B4",
-  "theme_color": "#004CB3",
+  "background_color": "#0a357f",
+  "theme_color": "#0a357f",
   "categories": ["games"],
   "icons": [
     {
