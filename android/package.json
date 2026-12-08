@@ -1,7 +1,7 @@
 {
     "name": "angeldice",
     "displayName": "AngelDice",
-    "version": "1.2.2",
+    "version": "1.2.3",
     "description": "AngelDice. Repite la secuencia de colores.",
     "main": "index.js",
     "scripts": {

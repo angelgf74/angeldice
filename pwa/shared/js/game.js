@@ -597,6 +597,17 @@ var juego = {
         ctx.fill();
     },
 
+    // Fondo azul oscuro del icono, más claro hacia el centro. Lo comparten el arranque
+    // y el tablero: al pasar de uno a otro el fondo no cambia.
+    pintarFondo: function (ctx, W, H) {
+        var bg = ctx.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, Math.max(W, H) * 0.85);
+        bg.addColorStop(0,    '#1259c9');
+        bg.addColorStop(0.45, '#0a357f');
+        bg.addColorStop(1,    '#071a3d');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+    },
+
     // Solo pinta. color: índice del cuadrante encendido, -1 ninguno, -2 todos.
     // Quien enciende un color pide antes su sonido con juego.play(id).
     draw: function (color) {
@@ -611,12 +622,7 @@ var juego = {
         // no se borra solo: se guarda aquí y se repone al final.
         ctx.save();
 
-        // Fondo degradado
-        var bg = ctx.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, '#8ED6FF');
-        bg.addColorStop(1, '#004CB3');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, W, H);
+        juego.pintarFondo(ctx, W, H);
 
         // Layout: reservar zona para título (arriba) e iconos (abajo)
         var pad    = Math.min(W, H) * 0.04;
@@ -1103,40 +1109,47 @@ var juego = {
 
         var ctx = canvas.getContext('2d');
         ctx.save();
-        var bg  = ctx.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, '#8ED6FF');
-        bg.addColorStop(1, '#004CB3');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, W, H);
 
         var cx   = W / 2;
         var cy   = H * 0.42;
         var r    = Math.min(W, H) * 0.28;
-        var desp = r * 0.07;
+
+        // El mismo dibujo que el icono (pwa/favicon.svg): disco con aro y el rojo
+        // encendido, algo mayor y con halo.
+        juego.pintarFondo(ctx, W, H);
+
+        var OSCURO = '#071a3d';
+        var desp = r * 0.04;
         var ang  = [[0, 90], [90, 180], [180, 270], [270, 360]];
         var off  = [[desp, desp], [-desp, desp], [-desp, -desp], [desp, -desp]];
 
+        ctx.beginPath();
+        ctx.fillStyle = OSCURO;
+        ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+        ctx.fill();
+
+        // El rojo es el último de los cuatro: su halo queda encima de los vecinos.
         juego.colores2.slice(0, 4).forEach(function (col, i) {
-            var g = ctx.createRadialGradient(cx, cy, 10, cx, cy, r * 1.2);
-            g.addColorStop(0, '#cccccc');
-            g.addColorStop(1, col);
+            var rojo = i === 3;
+            var ox   = cx + off[i][0];
+            var oy   = cy + off[i][1];
             ctx.beginPath();
-            ctx.fillStyle     = g;
-            ctx.shadowColor   = 'rgba(10,10,10,0.6)';
-            ctx.shadowBlur    = 10;
-            ctx.shadowOffsetX = 10;
-            ctx.shadowOffsetY = 10;
-            ctx.moveTo(cx + off[i][0], cy + off[i][1]);
-            ctx.ellipse(cx + off[i][0], cy + off[i][1], r, r, 0,
+            ctx.moveTo(ox, oy);
+            ctx.arc(ox, oy, r * (rojo ? 0.975 : 0.9),
                 ang[i][0] * Math.PI / 180, ang[i][1] * Math.PI / 180, false);
             ctx.closePath();
+            ctx.shadowColor = rojo ? col : 'transparent';
+            ctx.shadowBlur  = rojo ? r * (juego.dpr || 1) * 0.3 : 0;
+            ctx.fillStyle   = rojo ? '#ff5b4d' : col;
             ctx.fill();
         });
 
-        ctx.shadowColor   = 'transparent';
-        ctx.shadowBlur    = 0;
-        ctx.shadowOffsetX = 0;
-        ctx.shadowOffsetY = 0;
+        ctx.shadowColor = 'transparent';
+        ctx.shadowBlur  = 0;
+        ctx.beginPath();
+        ctx.fillStyle = OSCURO;
+        ctx.arc(cx, cy, r * 0.21, 0, 2 * Math.PI);
+        ctx.fill();
 
         var titleSize = Math.min(W * 0.12, 58);
         ctx.font         = 'bold ' + titleSize + 'px ' + juego.fuente;
@@ -1172,7 +1185,7 @@ var juego = {
         ctx.shadowOffsetY = 0;
         ctx.lineWidth     = 1;
         ctx.font      = Math.floor(titleSize * 0.38) + 'px ' + juego.fuente;
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
+        ctx.fillStyle = '#cfe0ff';
         ctx.textAlign = 'center';
         ctx.fillText('Juego de memoria', cx, cy + r * 1.62);
 
