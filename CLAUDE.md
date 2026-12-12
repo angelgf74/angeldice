@@ -87,7 +87,7 @@ Desde la 1.2.0 van con una clase nativa propia, `android/android-config/Anuncios
 - `juego.InicializaPubli` (en `deviceready`) pide el consentimiento (mensaje «AngelDice - reglamentos europeos» de AdMob en el EEE, Reino Unido y Suiza) con `clasificacionMaxima: "G"` y sin tratamiento infantil: el público declarado en Play Console es 13-15, 16-17 y 18+.
 - Si se pueden pedir anuncios: banner abajo, superpuesto al WebView, e intersticial precargado.
 - La Ayuda (❓) lleva el botón «Privacidad de los anuncios» solo si la UMP lo exige.
-- Los móviles de prueba se dan de alta en la consola de AdMob, no en el código. La build de depuración («AngelDice_dev», `es.angelgf.angeldice.dev`, se instala junto a la de Play) usa siempre las unidades de prueba de Google (`BuildConfig.DEBUG`).
+- Los móviles de prueba se dan de alta en la consola de AdMob, no en el código. La build de depuración («AngelDice_dev», `es.angelgf.angeldice.dev`, se instala junto a la de Play) usa siempre las unidades de prueba de Google (`BuildConfig.DEBUG`). También las usa una release instalada por USB (`gplay compilar --apk`): no tiene instalador registrado y `Anuncios.java` lo detecta (`conUnidadesDePrueba`; en `logcat`, «Instalador: …»). La copia instalada desde Play, también la del canal interno, lleva anuncios reales.
 
 `android/android-config/` es la fuente de verdad del proyecto nativo: el hook `hooks/copy-android-config.js` (before_build) copia a `platforms/android/app/` `build-extras.gradle` (dependencias, R8 en release y sufijo `.dev` en debug), `proguard-rules.pro`, `keep.xml`, `Anuncios.java` y `strings-dev.xml`. Para llamar a Cordova fuera de `gplay` hacen falta `ANDROID_HOME`, `JAVA_HOME` (el `jbr` de Android Studio) y Gradle en el `PATH`.
 
