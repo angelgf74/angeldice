@@ -1,7 +1,9 @@
 package es.angelgf.angeldice;
 
 import android.app.Activity;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
+import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
@@ -83,13 +85,16 @@ public class Anuncios extends CordovaPlugin {
 
     // Unidades de prueba oficiales de Google. La build de depuración (AngelDice_dev) las usa
     // siempre en lugar de las que llegan de JS, para no generar impresiones ni clics
-    // en anuncios reales de la propia cuenta (tráfico no válido). La release no cambia.
+    // en anuncios reales de la propia cuenta (tráfico no válido). También las usa una
+    // release instalada por USB para probarla (conUnidadesDePrueba). La instalada desde una
+    // tienda no cambia.
     private static final String BANNER_PRUEBA = "ca-app-pub-3940256099942544/9214589741";
     private static final String INTERSTICIAL_PRUEBA = "ca-app-pub-3940256099942544/1033173712";
 
     private final AtomicBoolean sdkIniciado = new AtomicBoolean(false);
     private ConsentInformation consentimiento;
     private JSONObject opcionesDeInicio = new JSONObject();
+    private Boolean unidadesDePrueba;
     private AdView banner;
     private String idBanner = "";
     private String tamanoBanner = "";
@@ -122,7 +127,7 @@ public class Anuncios extends CordovaPlugin {
                         }));
                 return true;
             case "banner": {
-                final String idBloque = BuildConfig.DEBUG ? BANNER_PRUEBA : argumentos.optString(0, "");
+                final String idBloque = conUnidadesDePrueba(actividad) ? BANNER_PRUEBA : argumentos.optString(0, "");
                 final String tamano = argumentos.optString(1, "");
                 actividad.runOnUiThread(() -> mostrarBanner(actividad, idBloque, tamano, respuesta));
                 return true;
@@ -140,7 +145,7 @@ public class Anuncios extends CordovaPlugin {
                 return true;
             }
             case "cargarIntersticial":
-                idIntersticial = BuildConfig.DEBUG ? INTERSTICIAL_PRUEBA : argumentos.optString(0, "");
+                idIntersticial = conUnidadesDePrueba(actividad) ? INTERSTICIAL_PRUEBA : argumentos.optString(0, "");
                 actividad.runOnUiThread(() -> cargarIntersticial(actividad));
                 respuesta.success();
                 return true;
@@ -201,6 +206,39 @@ public class Anuncios extends CordovaPlugin {
     }
 
     /** Responde con el estado del consentimiento e inicia el SDK la primera vez que se puede. */
+    /**
+     * ¿Se piden las unidades de prueba en lugar de las que llegan de JS? Siempre en la build
+     * de depuración, y también en una release instalada por USB para probarla.
+     */
+    private boolean conUnidadesDePrueba(Activity actividad) {
+        if (unidadesDePrueba == null) {
+            unidadesDePrueba = BuildConfig.DEBUG || sinInstalador(actividad);
+        }
+        return unidadesDePrueba;
+    }
+
+    /**
+     * La copia no tiene instalador registrado, o es el de adb: se instaló por USB para
+     * probarla y no desde una tienda. Ante la duda responde false (anuncios reales).
+     */
+    @SuppressWarnings("deprecation")
+    private static boolean sinInstalador(Activity actividad) {
+        String instalador;
+        try {
+            PackageManager paquetes = actividad.getPackageManager();
+            String paquete = actividad.getPackageName();
+            instalador = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                    ? paquetes.getInstallSourceInfo(paquete).getInstallingPackageName()
+                    : paquetes.getInstallerPackageName(paquete);
+        } catch (PackageManager.NameNotFoundException | RuntimeException e) {
+            Log.w(ETIQUETA, "Instalador: no se pudo leer", e);
+            return false;
+        }
+        boolean sin = instalador == null || instalador.isEmpty() || "com.android.shell".equals(instalador);
+        Log.i(ETIQUETA, "Instalador: " + instalador + (sin ? " (anuncios de prueba)" : ""));
+        return sin;
+    }
+
     private void terminarInicio(final Activity actividad, final CallbackContext respuesta, final String error) {
         if (consentimiento == null) {
             consentimiento = UserMessagingPlatform.getConsentInformation(actividad);
